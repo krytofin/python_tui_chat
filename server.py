@@ -1,7 +1,5 @@
 import socket
-import queue
 import threading
-import copy
 
 
 def make_client_thread(clientsocket, clients, clients_lock):
@@ -18,7 +16,8 @@ def handle_client(clientsocket, clients:list, clients_lock):
                 break 
             with clients_lock:
                 for client in clients:
-                    client.send(data)
+                    if client != clientsocket:
+                        client.send(data)
             
     except ConnectionError:
         print(f"[{threading.current_thread().name}] Connection lost abruptly.")
