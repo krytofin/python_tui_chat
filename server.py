@@ -16,8 +16,8 @@ def handle_client(clientsocket, clients:list, clients_lock):
                 break 
             with clients_lock:
                 for client in clients:
-                    if client != clientsocket:
-                        client.send(data)
+                    # if client != clientsocket:
+                    client.send(data)
             
     except ConnectionError:
         print(f"[{threading.current_thread().name}] Connection lost abruptly.")
@@ -29,6 +29,7 @@ def handle_client(clientsocket, clients:list, clients_lock):
 
 
 socket_server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+socket_server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 socket_server.bind(('', 8888))
 socket_server.listen(5)
 print('starting server')

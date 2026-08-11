@@ -1,7 +1,9 @@
+
 import asyncio
 import json
+from typing import Type
 
-from textual.app import App, ComposeResult
+from textual.app import App, ComposeResult, CSSPathType, Driver
 from textual.containers import Center, Middle, VerticalScroll, Horizontal
 from textual.screen import Screen
 from textual.widgets import Button, Footer, Header, Input, Static
@@ -43,7 +45,6 @@ class ConnectionScreen(Screen):
             return
 
         self.app.push_screen(MainChatScreen(user_name=name, server_ip=ip, server_port=port))
-
 
 
 # --- SCREEN 2: Live Chat Interface Screen ---
@@ -119,13 +120,12 @@ class MainChatScreen(Screen):
                     sender = data.get("sender", "Unknown")
                     message = data.get("message", "")
                     
-                    # Check if the message came from us or another user
+                    # Formats your own incoming broadcasted messages as "You"
                     if sender == self.user_name:
                         display_name = "[b][green]You[/green][/b]"
                     else:
                         display_name = f"<{sender}>"
                     
-                    # Update layout state
                     current_text = str(text_widget.content)
                     text_widget.update(f"{current_text}\n{display_name}: {message}")
                     container.scroll_end(animate=True)
@@ -176,7 +176,12 @@ class MainChatScreen(Screen):
             self.writer.close()
             await self.writer.wait_closed()
 
+
+# --- MAIN ENTRY APPLICATION ---
 class ChatApp(App):
+    def __init__(self, driver_class: Type[Driver] | None = None, css_path: CSSPathType | None = None, watch_css: bool = False, ansi_color: bool | None = None):
+        super().__init__(driver_class, css_path, watch_css, ansi_color)
+
     BINDINGS = [("q", "quit", "Quit")]
 
     def on_mount(self) -> None:
