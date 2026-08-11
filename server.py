@@ -23,6 +23,8 @@ def handle_client(clientsocket, clients:list, clients_lock):
         print(f"[{threading.current_thread().name}] Connection lost abruptly.")
     finally:
         clientsocket.close()
+        with clients_lock:
+            clients.remove(clientsocket)
         print(f"[{threading.current_thread().name}] Connection closed.")
 
 
